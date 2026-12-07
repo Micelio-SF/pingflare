@@ -44,6 +44,7 @@ export interface ScriptStep {
 		url: string;
 		headers?: Record<string, string>;
 		body?: unknown;
+		cacheTtlSeconds?: number;
 	};
 	extract?: Record<string, string>;
 	assert?: Assertion[];

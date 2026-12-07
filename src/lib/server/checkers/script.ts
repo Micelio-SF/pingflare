@@ -252,14 +252,21 @@ async function executeStep(
 			}
 		}
 
-		// Make request
+		const { method, cacheTtlSeconds } = step.request;
+		const useCache =
+			method === 'GET' &&
+			cacheTtlSeconds !== undefined &&
+			Number.isSafeInteger(cacheTtlSeconds) &&
+			cacheTtlSeconds > 0 &&
+			!step.request.headers &&
+			!body;
 
-		const response = await fetch(url, {
-			method: step.request.method,
-			headers,
-			body,
-			signal: controller.signal
-		});
+		const requestInit: RequestInit = { method, headers, body, signal: controller.signal };
+		if (useCache) {
+			requestInit.cf = { cacheTtlByStatus: { '200': cacheTtlSeconds, '201-599': -1 } };
+		}
+
+		const response = await fetch(url, requestInit);
 		response.headers.forEach((value, key) => {
 			responseHeaders[key] = value;
 		});
